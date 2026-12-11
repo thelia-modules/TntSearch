@@ -16,8 +16,11 @@ class BackHook extends BaseHook
             'module.configuration' => [
                 ['type' => 'back', 'method' => 'onModuleConfig'],
             ],
-            'main.top-menu-tools' => [
-                ['type' => 'back', 'method' => 'onMainTopMenuTools'],
+            'main.top-menu-reports' => [
+                ['type' => 'back', 'method' => 'onMainTopMenuReports'],
+            ],
+            'main.top-menu-configuration' => [
+                ['type' => 'back', 'method' => 'onMainTopMenuConfiguration'],
             ],
         ];
     }
@@ -34,17 +37,27 @@ class BackHook extends BaseHook
         );
     }
 
-    public function onMainTopMenuTools(HookRenderBlockEvent $event): void
+    /**
+     * The log of the searches the TntSearch engine served: data of the module, not the "Searched terms" statistics
+     * of the core, hence a label that tells them apart.
+     */
+    public function onMainTopMenuReports(HookRenderBlockEvent $event): void
     {
         $event->add(
             [
                 'id' => 'search_log_menu_tags',
                 'class' => '',
                 'url' => URL::getInstance()->absoluteUrl('/admin/search_log'),
-                'title' => $this->trans('Search logs', [], TntSearch::DOMAIN_NAME),
+                'title' => $this->trans('Searches (TntSearch engine)', [], TntSearch::DOMAIN_NAME),
             ]
         );
+    }
 
+    /**
+     * The synonyms the TntSearch engine reads: data of the module, not the search synonyms of the core.
+     */
+    public function onMainTopMenuConfiguration(HookRenderBlockEvent $event): void
+    {
         $event->add(
             [
                 'id' => 'search_synonyme_menu',
