@@ -6,6 +6,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\HttpFoundation\Request;
+use Thelia\Core\Security\AccessManager;
 use Thelia\Model\BrandQuery;
 use Thelia\Model\CategoryQuery;
 use Thelia\Model\ContentQuery;
@@ -30,6 +31,11 @@ class SearchController extends BaseAdminController
         Search $searchService,
         IndexationProvider $indexationProvider
     ): Response {
+        // 'admin.search' is the resource of the core search screen, which this route replaces.
+        if (null !== $response = $this->checkAuth('admin.search', [], AccessManager::VIEW)) {
+            return $response;
+        }
+
         $searchTerm = (string) $request->query->get('search_term', '');
         $locale = $request->hasSession()
             ? $request->getSession()->getAdminLang()->getLocale()

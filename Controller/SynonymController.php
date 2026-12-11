@@ -9,6 +9,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\HttpFoundation\JsonResponse;
 use Thelia\Core\HttpFoundation\Request;
+use Thelia\Core\Security\AccessManager;
+use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Core\Template\ParserContext;
 use Thelia\Form\Exception\FormValidationException;
 use Thelia\Tools\TokenProvider;
@@ -28,6 +30,10 @@ class SynonymController extends BaseAdminController
     #[Route('/synonym', name: '_list_synonym', methods: ['GET'])]
     public function listAction(Synonym $synonymService): Response
     {
+        if (null !== $response = $this->checkAuth(AdminResources::MODULE, 'TntSearch', AccessManager::VIEW)) {
+            return $response;
+        }
+
         $synonymGroups = $synonymService->getSynonymGroups();
 
         $form = $this->createForm(SynonymForm::class);
@@ -47,8 +53,12 @@ class SynonymController extends BaseAdminController
         Synonym $synonymService,
         Request $request,
         ParserContext $parserContext
-    ): JsonResponse|RedirectResponse
+    ): JsonResponse|RedirectResponse|Response
     {
+        if (null !== $response = $this->checkAuth(AdminResources::MODULE, 'TntSearch', AccessManager::UPDATE)) {
+            return $response;
+        }
+
         $form = $this->createForm(SynonymForm::class);
 
         try {
@@ -80,8 +90,12 @@ class SynonymController extends BaseAdminController
     }
 
     #[Route('/synonym/delete', name: '_delete_synonym', methods: ['POST'])]
-    public function deleteAction(Request $request, TokenProvider $tokenProvider): RedirectResponse
+    public function deleteAction(Request $request, TokenProvider $tokenProvider): RedirectResponse|Response
     {
+        if (null !== $response = $this->checkAuth(AdminResources::MODULE, 'TntSearch', AccessManager::DELETE)) {
+            return $response;
+        }
+
         $tokenProvider->checkToken((string) $request->request->get('_token'));
 
         $synonymId = $request->request->get('group_id');
