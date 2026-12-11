@@ -17,15 +17,13 @@ use Twig\Environment;
 use TntSearch\Service\Provider\IndexationProvider;
 use TntSearch\Service\Search;
 
-#[Route("/admin/tntsearch/search", name: "front_search_")]
+#[Route("/admin/search", name: "front_search_")]
 class SearchController extends BaseAdminController
 {
     public function __construct(private readonly Environment $twig)
     {
     }
 
-    // /admin/search belongs to the back-office search of the theme (route admin.search). The old route name is kept
-    // so that a path generated from it still resolves, now to the module's own path.
     #[Route("", name: "front_search_loop", methods: ["GET"])]
     public function searchAdminAction(
         Request $request,
