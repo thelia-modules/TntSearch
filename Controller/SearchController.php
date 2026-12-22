@@ -18,7 +18,8 @@ use Twig\Environment;
 use TntSearch\Service\Provider\IndexationProvider;
 use TntSearch\Service\Search;
 
-#[Route("/admin/search", name: "front_search_")]
+// /admin/search belongs to the search page of the back-office theme. The route names are kept.
+#[Route("/admin/tntsearch/search", name: "front_search_")]
 class SearchController extends BaseAdminController
 {
     public function __construct(private readonly Environment $twig)
@@ -31,7 +32,7 @@ class SearchController extends BaseAdminController
         Search $searchService,
         IndexationProvider $indexationProvider
     ): Response {
-        // 'admin.search' is the resource of the core search screen, which this route replaces.
+        // 'admin.search' is the resource of the core search screen.
         if (null !== $response = $this->checkAuth('admin.search', [], AccessManager::VIEW)) {
             return $response;
         }
