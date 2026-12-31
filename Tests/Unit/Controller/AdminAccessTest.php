@@ -10,17 +10,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Thelia\Core\HttpFoundation\Request;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
-use Thelia\Core\Template\ParserContext;
 use Thelia\Tools\TokenProvider;
 use Twig\Environment;
 use TntSearch\Controller\ConfigurationController;
 use TntSearch\Controller\IndexationController;
-use TntSearch\Controller\SearchController;
 use TntSearch\Controller\SearchLogController;
-use TntSearch\Controller\SynonymController;
+use TntSearch\Search\CatalogueReindexer;
 use TntSearch\Service\Provider\IndexationProvider;
-use TntSearch\Service\Search;
-use TntSearch\Service\Synonym;
 
 /**
  * Every back-office action asks the right before doing anything: an administrator whose profile has no access to the
@@ -34,12 +30,8 @@ final class AdminAccessTest extends TestCase
     public static function actions(): iterable
     {
         yield 'search log' => [SearchLogController::class, 'searchLogAdminAction', AdminResources::MODULE, AccessManager::VIEW, []];
-        yield 'synonym list' => [SynonymController::class, 'listAction', AdminResources::MODULE, AccessManager::VIEW, ['synonym']];
-        yield 'synonym save' => [SynonymController::class, 'saveAction', AdminResources::MODULE, AccessManager::UPDATE, ['synonym', 'request', 'parserContext']];
-        yield 'synonym delete' => [SynonymController::class, 'deleteAction', AdminResources::MODULE, AccessManager::DELETE, ['request', 'token']];
         yield 'configuration' => [ConfigurationController::class, 'configuration', AdminResources::MODULE, AccessManager::UPDATE, ['request', 'token']];
-        yield 'index generation' => [IndexationController::class, 'generateIndexesAction', AdminResources::MODULE, AccessManager::UPDATE, ['request', 'token', 'indexation']];
-        yield 'back-office search' => [SearchController::class, 'searchAdminAction', 'admin.search', AccessManager::VIEW, ['request', 'search', 'indexation']];
+        yield 'index generation' => [IndexationController::class, 'generateIndexesAction', AdminResources::MODULE, AccessManager::UPDATE, ['request', 'token', 'indexation', 'reindexer']];
     }
 
     /**
@@ -61,12 +53,10 @@ final class AdminAccessTest extends TestCase
             ->willReturn($refusal);
 
         $services = [
-            'synonym' => $this->createMock(Synonym::class),
             'request' => new Request(),
-            'parserContext' => $this->createMock(ParserContext::class),
             'token' => $this->createMock(TokenProvider::class),
             'indexation' => $this->createMock(IndexationProvider::class),
-            'search' => $this->createMock(Search::class),
+            'reindexer' => (new \ReflectionClass(CatalogueReindexer::class))->newInstanceWithoutConstructor(),
         ];
 
         // The twig environment is not reached either: leaving it uninitialised would fail on a render.

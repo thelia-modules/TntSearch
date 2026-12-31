@@ -32,9 +32,6 @@ class BackHook extends BaseHook
             'main.top-menu-reports' => [
                 ['type' => 'back', 'method' => 'onMainTopMenuReports'],
             ],
-            'main.top-menu-configuration' => [
-                ['type' => 'back', 'method' => 'onMainTopMenuConfiguration'],
-            ],
         ];
     }
 
@@ -56,7 +53,7 @@ class BackHook extends BaseHook
      */
     public function onMainTopMenuReports(HookRenderBlockEvent $event): void
     {
-        if (!$this->canViewModule()) {
+        if (!$this->canViewSearchLog()) {
             return;
         }
 
@@ -70,27 +67,9 @@ class BackHook extends BaseHook
         );
     }
 
-    /**
-     * The synonyms the TntSearch engine reads: data of the module, not the search synonyms of the core.
-     */
-    public function onMainTopMenuConfiguration(HookRenderBlockEvent $event): void
+    private function canViewSearchLog(): bool
     {
-        if (!$this->canViewModule()) {
-            return;
-        }
-
-        $event->add(
-            [
-                'id' => 'search_synonyme_menu',
-                'class' => '',
-                'url' => URL::getInstance()->absoluteUrl('/admin/module/TntSearch/synonym'),
-                'title' => $this->trans('Synonym Management', [], TntSearch::DOMAIN_NAME),
-            ]
-        );
-    }
-
-    private function canViewModule(): bool
-    {
-        return $this->securityContext->isGranted(['ADMIN'], [AdminResources::MODULE], ['TntSearch'], [AccessManager::VIEW]);
+        return $this->securityContext->isGranted(['ADMIN'], [AdminResources::MODULE], ['TntSearch'], [AccessManager::VIEW])
+            && $this->securityContext->isGranted(['ADMIN'], [AdminResources::ORDER], [], [AccessManager::VIEW]);
     }
 }

@@ -11,11 +11,11 @@ use Thelia\Core\Security\SecurityContext;
 use TntSearch\Hook\BackHook;
 
 /**
- * The menu links of the module only show to an administrator who may see the module.
+ * The menu link of the module only shows to an administrator who may see the module.
  */
 final class BackHookTest extends TestCase
 {
-    public function testTheMenuLinksAreHiddenWithoutTheRightToSeeTheModule(): void
+    public function testTheMenuLinkIsHiddenWithoutTheRightToSeeTheModule(): void
     {
         // No administrator in the session: the context refuses every right.
         $securityContext = new SecurityContext(new RequestStack());
@@ -24,12 +24,9 @@ final class BackHookTest extends TestCase
         (new \ReflectionProperty(BackHook::class, 'securityContext'))->setValue($hook, $securityContext);
 
         $reports = new HookRenderBlockEvent('main.top-menu-reports');
-        $configuration = new HookRenderBlockEvent('main.top-menu-configuration');
 
         $hook->onMainTopMenuReports($reports);
-        $hook->onMainTopMenuConfiguration($configuration);
 
         self::assertCount(0, $reports->get());
-        self::assertCount(0, $configuration->get());
     }
 }

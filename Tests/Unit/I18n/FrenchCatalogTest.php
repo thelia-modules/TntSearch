@@ -27,7 +27,7 @@ final class FrenchCatalogTest extends TestCase
         }
 
         self::assertContains('No search log found.', $texts);
-        self::assertContains('Synonyms', $texts);
+        self::assertContains('Searches (TntSearch engine)', $texts);
         self::assertSame([], array_values(array_diff(array_unique($texts), array_keys($catalog))));
     }
 

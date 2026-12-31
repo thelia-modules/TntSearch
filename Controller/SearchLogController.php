@@ -26,6 +26,11 @@ class SearchLogController extends BaseAdminController
             return $response;
         }
 
+        // The module also logs the searches made on customers and orders.
+        if (null !== $response = $this->checkAuth(AdminResources::ORDER, [], AccessManager::VIEW)) {
+            return $response;
+        }
+
         $searchLogs = TntSearchLogQuery::create()
             ->orderBy(TntSearchLogTableMap::COL_SEARCH_COUNT, Criteria::DESC)
             ->orderBy(TntSearchLogTableMap::COL_NUM_HITS, Criteria::DESC)
